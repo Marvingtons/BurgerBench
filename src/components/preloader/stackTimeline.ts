@@ -1,68 +1,133 @@
 import type { Step } from "@/lib/gsap";
 
 /**
- * The stack: bottom bun up, patty drops and squashes, cheese drapes, tomato,
- * lettuce, top bun lands last and settles. Finishes at 2.06s.
+ * The logo builds bottom to top in five beats — bun, patty, cheese, patty, bun
+ * — each landing with a short squash and rebound. The badge fades in under it,
+ * the whole stack settles, then the two wordmarks stagger in from opposite
+ * directions and the lockup takes one small breath.
  */
-export function buildStack(): Step[] {
+
+/** Every layer falls for the same beat; only the distance and squash differ. */
+const DROP = 0.38;
+const SQUASH = 0.06;
+const REBOUND = 0.22;
+
+/**
+ * Choreographed at demo pace, played a little faster on the page — the whole
+ * thing has to clear in about three seconds. Raise to shorten, lower to relax.
+ */
+export const PLAYBACK_RATE = 1.35;
+
+/** Tallest the torn edge gets (TornDivider is 9px, 13px from sm up). */
+const TEAR_HEIGHT = 13;
+
+/**
+ * One layer landing: it drops in, compresses against what's under it, and
+ * springs back. `squash` of 1 means no impact (the cheese drip, which hangs
+ * rather than lands).
+ */
+function layer(
+  target: Step["target"],
+  fromY: number,
+  squash: number,
+  origin: string,
+  at: number | string,
+): Step[] {
+  const drop: Step = {
+    target,
+    from: { y: fromY, opacity: 0 },
+    to: { y: 0, opacity: 1, duration: DROP, ease: "power3.out" },
+    at,
+  };
+  if (squash >= 1) return [drop];
+
   return [
+    drop,
     {
-      target: '[data-bb="bun-bottom"]',
-      from: { yPercent: 140, opacity: 0 },
-      to: { yPercent: 0, opacity: 1, duration: 0.45, ease: "back.out(1.4)" },
-      at: 0,
+      target,
+      to: { scaleY: squash, duration: SQUASH, ease: "power2.in", transformOrigin: origin },
+      // Bites into the last few frames of the fall so the impact reads as one move.
+      at: ">-0.04",
     },
     {
-      target: '[data-bb="patty"]',
-      from: { y: -160, opacity: 0 },
-      to: { y: 0, opacity: 1, duration: 0.42, ease: "power2.in" },
-      at: 0.3,
+      target,
+      to: { scaleY: 1, duration: REBOUND, ease: "power2.out", transformOrigin: origin },
     },
-    {
-      target: '[data-bb="patty"]',
-      to: {
-        scaleY: 0.62,
-        scaleX: 1.12,
-        duration: 0.09,
-        transformOrigin: "50% 100%",
-        ease: "power1.out",
-      },
-      at: 0.72,
-    },
-    {
-      target: '[data-bb="patty"]',
-      to: { scaleY: 1, scaleX: 1, duration: 0.48, ease: "elastic.out(1, 0.45)" },
-      at: 0.81,
-    },
-    {
-      target: '[data-bb="cheese"]',
-      from: { scaleY: 0, opacity: 0, transformOrigin: "50% 0%" },
-      to: { scaleY: 1, opacity: 1, duration: 0.38, ease: "power2.out" },
-      at: 0.82,
-    },
-    {
-      target: '[data-bb="tomato"]',
-      from: { y: -70, opacity: 0, rotate: -5 },
-      to: { y: 0, opacity: 1, rotate: 0, duration: 0.34, ease: "back.out(1.8)" },
-      at: 1.02,
-    },
-    {
-      target: '[data-bb="lettuce"]',
-      from: { y: -70, opacity: 0, scaleX: 0.88 },
-      to: { y: 0, opacity: 1, scaleX: 1, duration: 0.34, ease: "back.out(2)" },
-      at: 1.18,
-    },
-    {
-      target: '[data-bb="bun-top"]',
-      from: { y: -220, opacity: 0 },
-      to: { y: 0, opacity: 1, duration: 0.42, ease: "power3.in" },
-      at: 1.3,
-    },
-    { target: '[data-bb="bun-top"]', to: { y: -6, duration: 0.12, ease: "power2.out" }, at: 1.72 },
-    { target: '[data-bb="bun-top"]', to: { y: 0, duration: 0.22, ease: "bounce.out" }, at: 1.84 },
   ];
 }
 
-/** The stack shrinks onto the header logo, then the overlay clears. */
-export const MORPH_AT = 2.05;
-export const FADE_AT = 2.2;
+export function buildStack(): Step[] {
+  return [
+    {
+      target: '[data-bb="badge"]',
+      from: { opacity: 0 },
+      to: { opacity: 1, duration: 0.4, ease: "power1.out" },
+      at: 0,
+    },
+
+    // Bottom bun rises into place; everything above it falls onto it.
+    ...layer('[data-bb="bun-bottom"]', 48, 0.94, "50% 0%", "-=0.15"),
+    ...layer('[data-bb="patty-lower"]', -46, 0.93, "50% 100%", "-=0.12"),
+    ...layer('[data-bb="cheese"]', -44, 1, "50% 100%", "-=0.12"),
+    ...layer('[data-bb="patty-upper"]', -50, 0.9, "50% 100%", "-=0.12"),
+    ...layer('[data-bb="bun-top"]', -60, 0.94, "50% 100%", "-=0.12"),
+
+    // The finished stack takes the weight of the top bun.
+    {
+      target: '[data-bb="burger"]',
+      to: { scale: 0.985, duration: 0.08, ease: "power2.in", transformOrigin: "50% 90%" },
+    },
+    {
+      target: '[data-bb="burger"]',
+      to: { scale: 1, duration: 0.3, ease: "power2.out", transformOrigin: "50% 90%" },
+    },
+
+    // BURGER drops from above, BENCH rises from below, meeting at the mark.
+    {
+      target: '[data-bb="burger-word"] > *',
+      from: { y: -10, opacity: 0 },
+      to: { y: 0, opacity: 1, duration: 0.32, stagger: 0.045, ease: "power2.out" },
+      at: "-=0.25",
+    },
+    {
+      target: '[data-bb="bench-word"] > *',
+      from: { y: 10, opacity: 0 },
+      to: { y: 0, opacity: 1, duration: 0.32, stagger: 0.045, ease: "power2.out" },
+      at: "<0.06",
+    },
+
+    { target: '[data-bb="logo"]', to: { scale: 1.015, duration: 0.14, ease: "power2.out" } },
+    { target: '[data-bb="logo"]', to: { scale: 1, duration: 0.35, ease: "power2.out" } },
+  ];
+}
+
+/**
+ * The hand-off. The finished lockup lifts away, then the cream panel wipes up
+ * off the screen — uncovering the page from the bottom on a torn edge, the
+ * same tear every section break on the site uses.
+ *
+ * The page's own intro fires as the wipe starts rather than after it, so the
+ * hero is already moving when the tear passes over it. `y` clears the extra
+ * height of the torn edge hanging below the panel; `yPercent` alone would
+ * leave it as a sliver at the top of the viewport.
+ */
+export function buildReveal(root: Element, onReveal: () => void): Step[] {
+  return [
+    {
+      target: '[data-bb="logo"]',
+      to: { y: -24, opacity: 0, duration: 0.32, ease: "power2.in" },
+      at: "-=0.1",
+    },
+    {
+      target: root,
+      to: {
+        yPercent: -100,
+        y: -TEAR_HEIGHT - 1,
+        duration: 0.75,
+        ease: "power3.inOut",
+        onStart: onReveal,
+      },
+      at: "-=0.18",
+    },
+  ];
+}

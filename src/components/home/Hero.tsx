@@ -9,6 +9,7 @@ import BurgerBlueprint from "./BurgerBlueprint";
 import { HERO_ART } from "./heroArt";
 import OrderButton from "@/components/shared/OrderButton";
 import { playTimeline, scrubOnScroll, useGsapLayoutEffect } from "@/lib/gsap";
+import { onPageReveal } from "@/lib/pageReveal";
 
 /**
  * Split hero: 55% cream copy, 45% full-bleed char panel. The panel bleeds to
@@ -32,7 +33,10 @@ export default function Hero() {
         { target: "[data-hero-credential]", from: { opacity: 0 }, to: { opacity: 1, duration: 0.7 }, at: 0.45 },
         { target: "[data-hero-cta]", from: { y: 16, opacity: 0 }, to: { y: 0, opacity: 1, duration: 0.6 }, at: 0.55 },
       ],
-      { scope: root },
+      // Poses on its opening frame and waits for the preloader to wipe away —
+      // otherwise the whole intro plays behind the overlay and is over before
+      // anyone sees it. Fires immediately when there's no overlay to wait for.
+      { scope: root, startOn: onPageReveal },
     );
 
     // Blueprint layers drift apart on the way out; the photo just parallaxes.

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import BurgerSvg from "./BurgerSvg";
-import { buildStack, FADE_AT, MORPH_AT } from "./stackTimeline";
-import { measureFlip, playTimeline, prefersReducedMotion, type Step } from "@/lib/gsap";
+import TornDivider from "@/components/shared/TornDivider";
+import { buildReveal, buildStack, PLAYBACK_RATE } from "./stackTimeline";
+import { playTimeline, prefersReducedMotion, useGsapLayoutEffect } from "@/lib/gsap";
+import { revealPage } from "@/lib/pageReveal";
 
 const SESSION_KEY = "bb:preloaded";
 
@@ -24,28 +26,37 @@ function markPlayed() {
 }
 
 /**
- * The burger stacks itself, then shrinks onto the header logo while the page
- * shows through. Plays once per session; the page underneath is fully rendered
- * the whole time, so the overlay never delays paint.
+ * The logo builds itself layer by layer, then the overlay clears. Plays once
+ * per session; the overlay sits on the site's own cream so the hand-off to the
+ * page is a straight fade, and the page underneath is fully rendered the whole
+ * time, so this never delays paint.
  */
 export default function BurgerPreloader() {
   const [done, setDone] = useState(false);
   const [fading, setFading] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const stackRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // Layout effect, not useEffect: the timeline's from-values have to be on the
+  // layers before the first post-hydration paint. globals.css holds them at
+  // opacity 0 until then.
+  useGsapLayoutEffect(() => {
     const root = rootRef.current;
 
     const finish = () => {
       markPlayed();
+      // Backstop for every path that never reaches the wipe — repeat visits,
+      // reduced motion, the failsafe below. revealPage is idempotent.
+      revealPage();
       document.documentElement.dataset.preloaded = "1";
       document.documentElement.style.removeProperty("overflow");
       setDone(true);
     };
 
+    // Already seen this session: no overlay, no animation — but still go through
+    // finish(), or the page-reveal latch never opens and everything waiting on
+    // it (hero intro, hero video) stalls until the backstop timer.
     if (alreadyPlayed()) {
-      setDone(true);
+      finish();
       return;
     }
 
@@ -58,21 +69,9 @@ export default function BurgerPreloader() {
 
     document.documentElement.style.overflow = "hidden";
 
-    const flip = measureFlip(stackRef.current, document.querySelector("[data-bb-logo]"));
-    const morph: Step = flip
-      ? {
-          target: stackRef.current,
-          to: { x: flip.x, y: flip.y, scale: flip.scale, duration: 0.6, ease: "power3.inOut" },
-          at: MORPH_AT,
-        }
-      : {
-          target: stackRef.current,
-          to: { scale: 0.35, duration: 0.55, ease: "power3.inOut" },
-          at: MORPH_AT,
-        };
-
-    const cleanup = playTimeline([...buildStack(), morph, fadeOut(root)], {
+    const cleanup = playTimeline([...buildStack(), ...buildReveal(root, revealPage)], {
       scope: root,
+      timeScale: PLAYBACK_RATE,
       onComplete: finish,
     });
 
@@ -94,18 +93,16 @@ export default function BurgerPreloader() {
       id="bb-preloader"
       ref={rootRef}
       aria-hidden="true"
-      className={`grain grain-dark fixed inset-0 z-100 flex flex-col items-center justify-center gap-8 bg-char transition-opacity duration-300 ${
+      className={`grain fixed inset-0 z-100 flex items-center justify-center bg-butcher px-6 transition-opacity duration-300 ${
         fading ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div ref={stackRef} className="w-44 text-cream-ink sm:w-56">
-        <BurgerSvg className="h-auto w-full" />
-      </div>
-      <p className="u-mono text-cream-ink/70">Burger Bench</p>
+      <BurgerSvg className="h-auto w-[min(72vw,20rem)] text-cocoa" />
+
+      {/* The panel's trailing edge. Hangs just below the overlay and rides up
+          with it, so the page is uncovered along the same tear that separates
+          every other section on the site. */}
+      <TornDivider tone="butcher" edge="bottom" className="absolute top-full left-0" />
     </div>
   );
-}
-
-function fadeOut(root: Element): Step {
-  return { target: root, to: { opacity: 0, duration: 0.45, ease: "power2.inOut" }, at: FADE_AT };
 }
