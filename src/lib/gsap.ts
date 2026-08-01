@@ -59,6 +59,17 @@ type TimelineOptions = {
   scope?: Element | null;
   onComplete?: () => void;
   delay?: number;
+  /** Playback multiplier — >1 plays the whole sequence faster. */
+  timeScale?: number;
+  /**
+   * Holds the timeline on its opening frame until something says go. Receives
+   * a `play` callback and returns an unsubscribe — `onPageReveal` fits it
+   * directly. From-values still apply on creation, so the pose is set before
+   * the first paint; only playback waits.
+   *
+   * Ignored under reduced motion, where the end state lands immediately.
+   */
+  startOn?: (play: () => void) => () => void;
 };
 
 /**
@@ -75,12 +86,23 @@ export function playTimeline(steps: Step[], opts: TimelineOptions = {}): () => v
     return noop;
   }
 
+  let unsubscribe: (() => void) | undefined;
+
   const ctx = g.context(() => {
-    const tl = g.timeline({ delay: opts.delay ?? 0, onComplete: opts.onComplete });
+    const tl = g.timeline({
+      delay: opts.delay ?? 0,
+      onComplete: opts.onComplete,
+      paused: Boolean(opts.startOn),
+    });
     steps.forEach((step) => addStep(tl, step));
+    if (opts.timeScale) tl.timeScale(opts.timeScale);
+    if (opts.startOn) unsubscribe = opts.startOn(() => tl.play());
   }, opts.scope ?? undefined);
 
-  return () => ctx.revert();
+  return () => {
+    unsubscribe?.();
+    ctx.revert();
+  };
 }
 
 /**
@@ -146,25 +168,6 @@ export function scrubOnScroll(
   return () => ctx.revert();
 }
 
-/**
- * FLIP-style transform that moves `from` onto `to` (used by the preloader to
- * land the burger exactly on the header logo). Returns null if either is gone.
- */
-export function measureFlip(
-  from: Element | null,
-  to: Element | null,
-): { x: number; y: number; scale: number } | null {
-  if (!from || !to) return null;
-  const a = from.getBoundingClientRect();
-  const b = to.getBoundingClientRect();
-  if (!a.width || !b.width) return null;
-  return {
-    x: b.left + b.width / 2 - (a.left + a.width / 2),
-    y: b.top + b.height / 2 - (a.top + a.height / 2),
-    scale: b.width / a.width,
-  };
-}
-
 /** Recalculates ScrollTrigger positions — call after fonts/images settle. */
 export function refreshScrollTriggers(): void {
   if (!core()) return;
@@ -172,11 +175,11 @@ export function refreshScrollTriggers(): void {
 }
 
 function addStep(tl: gsap.core.Timeline, step: Step) {
-  const vars: gsap.TweenVars = {
-    ...(step.to ?? {}),
-    duration: step.duration ?? DURATION,
-    ease: step.ease ?? EASE,
-  };
+  // Defaults first: a duration/ease written into `to` is the most specific
+  // thing the author said, so it has to survive.
+  const vars: gsap.TweenVars = { duration: DURATION, ease: EASE, ...(step.to ?? {}) };
+  if (step.duration !== undefined) vars.duration = step.duration;
+  if (step.ease !== undefined) vars.ease = step.ease;
   if (step.from) {
     tl.fromTo(step.target, step.from, vars, step.at);
   } else {

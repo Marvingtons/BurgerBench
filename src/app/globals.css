@@ -20,6 +20,10 @@
   --color-relish: #45603c; /* deep sage-pickle — fresh/local, dietary tags */
   --color-ketchup: #8e2f26; /* oxblood — sparing, replaces all bright red */
   --color-cream-ink: #f3ebdc; /* text on char sections */
+  /* Warm espresso brown. Char is so near-black that the preloader mark read as
+     flat black on cream; this keeps the weight but puts the brown back in it.
+     Preloader logo only — body copy and dark sections stay on char. */
+  --color-cocoa: #2a201a;
   /* Brass reads beautifully on char (5.85:1) but only manages 2.39:1 on cream,
      which fails even the 3:1 large-text floor. This is brass for type on the
      cream side — same hue, dropped in value until it clears 4.5:1. */
@@ -278,4 +282,30 @@
 /* Preloader is painted before hydration; hide it instantly for repeat visits. */
 html[data-preloaded="1"] #bb-preloader {
   display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Preloader start state
+
+   The overlay is server-rendered, so it paints before React hydrates and GSAP
+   can set the timeline's from-values. Without this the finished logo shows for
+   a beat and then snaps apart to build itself. Every layer listed here is one
+   the timeline fades in, so nothing stays hidden.
+--------------------------------------------------------------------------- */
+
+#bb-preloader [data-bb="badge"],
+#bb-preloader [data-bb="burger"] > *,
+#bb-preloader [data-bb="burger-word"] > *,
+#bb-preloader [data-bb="bench-word"] > * {
+  opacity: 0;
+}
+
+/* No timeline runs for these users — show the assembled logo instead. */
+@media (prefers-reduced-motion: reduce) {
+  #bb-preloader [data-bb="badge"],
+  #bb-preloader [data-bb="burger"] > *,
+  #bb-preloader [data-bb="burger-word"] > *,
+  #bb-preloader [data-bb="bench-word"] > * {
+    opacity: 1;
+  }
 }

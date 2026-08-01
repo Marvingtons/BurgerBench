@@ -21,6 +21,9 @@
 # production
 /build
 
+# raw video/photo masters — encoded renditions live in public/, these do not ship
+/assets/source/
+
 # misc
 .DS_Store
 *.pem

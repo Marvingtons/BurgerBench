@@ -6,6 +6,7 @@ import { LocationProvider } from "@/context/LocationContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CruisinGrandBanner from "@/components/shared/CruisinGrandBanner";
+import BurgerPreloader from "@/components/preloader/BurgerPreloader";
 import JsonLd from "@/components/shared/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { SITE } from "@/data/locations";
@@ -64,6 +65,22 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${archivo.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/*
+          Runs before the overlay below is parsed, so a repeat visit never
+          flashes it — globals.css hides #bb-preloader on data-preloaded="1".
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              `try{if(sessionStorage.getItem('bb:preloaded')==='1')` +
+              `document.documentElement.dataset.preloaded='1'}catch(e){}`,
+          }}
+        />
+        {/* Nothing would ever clear the overlay without JS, so never show it. */}
+        <noscript>
+          <style>{`#bb-preloader{display:none}`}</style>
+        </noscript>
+        <BurgerPreloader />
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <a
           href="#main"
@@ -71,16 +88,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        {/*
-          Preloader is built but deliberately not mounted yet — see
-          components/preloader/BurgerPreloader.tsx. To switch it back on,
-          render <BurgerPreloader /> here and add this to a <head> block so
-          repeat visits never flash the overlay:
-
-          <script dangerouslySetInnerHTML={{ __html:
-            `try{if(sessionStorage.getItem('bb:preloaded')==='1')`
-            + `document.documentElement.dataset.preloaded='1'}catch(e){}` }} />
-        */}
         <LocationProvider>
           <CruisinGrandBanner />
           <Header />
