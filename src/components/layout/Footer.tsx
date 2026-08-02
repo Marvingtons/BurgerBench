@@ -13,7 +13,11 @@ export default function Footer() {
         <div className="mx-auto max-w-6xl px-5 py-14">
           <div className="grid gap-10 md:grid-cols-[1.1fr_1fr_1fr]">
             <div>
-              <Link href="/" className="inline-block text-butcher" aria-label="Burger Bench — home">
+              <Link
+                href="/"
+                className="inline-block text-cream-ink"
+                aria-label="Burger Bench — home"
+              >
                 <Logo />
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-butcher/70">

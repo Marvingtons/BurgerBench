@@ -22,7 +22,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-char/10 bg-butcher/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3">
         <Link href="/" className="shrink-0 text-char" aria-label="Burger Bench — home">
-          <Logo />
+          <Logo landing />
         </Link>
 
         <nav aria-label="Main" className="ml-auto hidden lg:block">

@@ -76,9 +76,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               `document.documentElement.dataset.preloaded='1'}catch(e){}`,
           }}
         />
-        {/* Nothing would ever clear the overlay without JS, so never show it. */}
+        {/* Nothing would ever clear the overlay without JS, so never show it —
+            and nothing would ever hand the header its mark back either. */}
         <noscript>
-          <style>{`#bb-preloader{display:none}`}</style>
+          <style>{`#bb-preloader{display:none}[data-bb-logo]{opacity:1}`}</style>
         </noscript>
         <BurgerPreloader />
         <JsonLd data={[organizationSchema(), websiteSchema()]} />

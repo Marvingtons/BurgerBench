@@ -1,5 +1,4 @@
 import Hero from "@/components/home/Hero";
-import AwardBanner from "@/components/home/AwardBanner";
 import SignatureBurgers from "@/components/home/SignatureBurgers";
 import TapTeaser from "@/components/home/TapTeaser";
 import LocalStory from "@/components/home/LocalStory";
@@ -11,8 +10,9 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={allRestaurantSchemas()} />
+      {/* The credential strip lives inside <Hero /> — it is the char panel's
+          foot, and the two have to stay flush. */}
       <Hero />
-      <AwardBanner />
       <SignatureBurgers />
       <TapTeaser />
       <LocalStory />

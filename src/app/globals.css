@@ -20,10 +20,6 @@
   --color-relish: #45603c; /* deep sage-pickle — fresh/local, dietary tags */
   --color-ketchup: #8e2f26; /* oxblood — sparing, replaces all bright red */
   --color-cream-ink: #f3ebdc; /* text on char sections */
-  /* Warm espresso brown. Char is so near-black that the preloader mark read as
-     flat black on cream; this keeps the weight but puts the brown back in it.
-     Preloader logo only — body copy and dark sections stay on char. */
-  --color-cocoa: #2a201a;
   /* Brass reads beautifully on char (5.85:1) but only manages 2.39:1 on cream,
      which fails even the 3:1 large-text floor. This is brass for type on the
      cream side — same hue, dropped in value until it clears 4.5:1. */
@@ -66,6 +62,22 @@
      split hero align its left copy with the rest of the site while its right
      panel bleeds off the edge. */
   --gutter: max(1.25rem, calc((100vw - 72rem) / 2));
+}
+
+/*
+ * The hero window's rest geometry, in the layout's own terms: the char panel
+ * is the right 45% of the split with 2.5rem of padding, and the silhouette
+ * carries its own proportion (see BURGER_WINDOW_ASPECT). The window and the
+ * footage behind it are positioned from these, and so is the transform origin
+ * that makes the two scales cancel — one source, four numbers.
+ */
+@media (min-width: 1024px) {
+  :root {
+    --hero-window-w: calc(45vw - 5rem);
+    --hero-window-h: calc(var(--hero-window-w) / 1.12);
+    --hero-window-x: calc(55vw + 2.5rem);
+    --hero-window-y: calc((100svh - var(--hero-window-h)) / 2);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -245,6 +257,27 @@
     opacity: 0.05;
   }
 
+  /* Hero media grade. Both layers are permanent and static — nothing here
+     animates, so the window can scale without repainting them. */
+  .hero-grade-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(
+      ellipse at center,
+      transparent 32%,
+      color-mix(in srgb, var(--color-char) 35%, transparent) 100%
+    );
+  }
+
+  .hero-grade-warm {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--color-sesame) 6%, transparent);
+    mix-blend-mode: overlay;
+  }
+
   /* Keeps type legible over photography without a drop shadow. */
   .vignette {
     position: absolute;
@@ -277,6 +310,144 @@
     translate: 0 -0.28em;
     min-width: 1.5rem;
   }
+
+  /* Same leader on a char ground — griddle disappears into it, so the light
+     ink carries the dots instead. */
+  .leader-dark {
+    border-bottom-color: color-mix(in srgb, var(--color-butcher) 30%, transparent);
+  }
+
+  /* Hero spec line. Has to hold one line against the char panel's width from
+     1280 up; below that it wraps with a hanging indent so the second line
+     still reads as continuation, not a new item. */
+  .hero-spec {
+    font-family: var(--font-utility);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-indent: -0.85em;
+    padding-left: 0.85em;
+  }
+
+  @media (min-width: 1280px) {
+    .hero-spec {
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+      text-indent: 0;
+      padding-left: 0;
+    }
+  }
+
+  /*
+     The hero's two pictures. Only ever one of them is visible.
+
+     "card" is the burger-shaped window sitting in the char panel: phones,
+     reduced motion, and no-JS. "bleed" is the same shape cut out of
+     viewport-sized footage, which the desktop scrub grows until its edges have
+     left the screen.
+
+     Everything the bleed layer needs is a variable, written in the layout's
+     own terms, so the window is composed on the very first paint — before
+     hydration, and forever if JS never arrives. The panel starts at 55% of
+     the split and pads 2.5rem in on both sides; the shape carries its own
+     proportion; the window centres in the viewport.
+  */
+  .hero-media-bleed {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-media-card {
+      display: none;
+    }
+
+    .hero-media-bleed {
+      display: block;
+    }
+
+    .hero-window {
+      position: absolute;
+      left: var(--hero-window-x);
+      top: var(--hero-window-y);
+      width: var(--hero-window-w);
+      height: var(--hero-window-h);
+    }
+
+    /*
+       Pinned to the viewport rather than to the window, so the footage reads
+       as something the window is a hole in. The transform origin is the
+       window's centre expressed in this box's coordinates, which is what lets
+       the reciprocal scale cancel the window's exactly.
+    */
+    .hero-window-media {
+      position: absolute;
+      left: calc(-1 * var(--hero-window-x));
+      top: calc(-1 * var(--hero-window-y));
+      width: 100vw;
+      height: 100svh;
+      transform-origin: calc(var(--hero-window-x) + var(--hero-window-w) / 2)
+        calc(var(--hero-window-y) + var(--hero-window-h) / 2);
+    }
+  }
+
+  /* No pin, no expansion — the shaped window is the hero, and the page just
+     flows. Wins over the breakpoint rules above by coming after them. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-media-card {
+      display: block;
+    }
+
+    .hero-media-bleed {
+      display: none;
+    }
+  }
+
+  /* Scroll cue: a short rule that runs down a 40px track, once every cycle,
+     with a pause on either end. */
+  .scroll-cue-track {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 40px;
+    background-color: color-mix(in srgb, var(--color-griddle) 28%, transparent);
+  }
+
+  .scroll-cue-run {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 14px;
+    background-color: var(--color-griddle);
+    animation: bb-scroll-cue 2.4s ease-in-out infinite;
+  }
+
+  @keyframes bb-scroll-cue {
+    0%,
+    6% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    54% {
+      transform: translateY(26px);
+      opacity: 1;
+    }
+    68%,
+    100% {
+      transform: translateY(26px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue-run {
+      animation: none;
+      opacity: 0.55;
+    }
+  }
 }
 
 /* Preloader is painted before hydration; hide it instantly for repeat visits. */
@@ -288,24 +459,35 @@ html[data-preloaded="1"] #bb-preloader {
    Preloader start state
 
    The overlay is server-rendered, so it paints before React hydrates and GSAP
-   can set the timeline's from-values. Without this the finished logo shows for
-   a beat and then snaps apart to build itself. Every layer listed here is one
-   the timeline fades in, so nothing stays hidden.
+   can dash the strokes. Without this the finished mark shows for a beat and
+   then snaps back to nothing to draw itself. Every stroke listed here is one
+   the timeline draws on, so nothing stays hidden.
 --------------------------------------------------------------------------- */
 
-#bb-preloader [data-bb="badge"],
-#bb-preloader [data-bb="burger"] > *,
-#bb-preloader [data-bb="burger-word"] > *,
-#bb-preloader [data-bb="bench-word"] > * {
+#bb-preloader [data-mark="slats"] > *,
+#bb-preloader [data-mark="burger"] > * {
   opacity: 0;
 }
 
-/* No timeline runs for these users — show the assembled logo instead. */
+/*
+ * The header's mark is the flight's landing pad — it can't already be sitting
+ * there while the preloader's copy is on its way. The inline script in the
+ * layout sets data-preloaded before first paint on repeat visits, so this
+ * never costs anyone but a first-time visitor their logo for two seconds.
+ */
+html:not([data-preloaded="1"]) [data-bb-logo] {
+  opacity: 0;
+}
+
+/* No timeline runs for these users — show the assembled mark, and never hide
+   the header's. */
 @media (prefers-reduced-motion: reduce) {
-  #bb-preloader [data-bb="badge"],
-  #bb-preloader [data-bb="burger"] > *,
-  #bb-preloader [data-bb="burger-word"] > *,
-  #bb-preloader [data-bb="bench-word"] > * {
+  #bb-preloader [data-mark="slats"] > *,
+  #bb-preloader [data-mark="burger"] > * {
+    opacity: 1;
+  }
+
+  html:not([data-preloaded="1"]) [data-bb-logo] {
     opacity: 1;
   }
 }
