@@ -16,7 +16,7 @@ export const PRESS: PressItem[] = [
     award: "Top 100 Family-Friendly Restaurants in America",
     year: "2025",
     detail:
-      "The only San Diego restaurant on the list — one of a hundred places in the country singled out for feeding families well.",
+      "The only San Diego restaurant on the list. One of a hundred places in the country singled out for feeding families well.",
     // CLIENT: add the article URL.
   },
   {
@@ -46,7 +46,7 @@ export const PRESS: PressItem[] = [
     award: "Ocean Friendly Restaurant",
     year: "Certified",
     detail:
-      "Certified for cutting single-use plastic, keeping styrofoam out of the kitchen and recycling properly — because North County drains to the Pacific.",
+      "Certified for cutting single-use plastic, keeping styrofoam out of the kitchen and recycling properly. North County drains to the Pacific.",
     url: "https://www.surfrider.org/programs/ocean-friendly-restaurants",
   },
 ];

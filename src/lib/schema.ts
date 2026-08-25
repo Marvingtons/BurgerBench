@@ -18,7 +18,7 @@ export function organizationSchema(): Json {
     url: SITE.url,
     slogan: SITE.tagline,
     sameAs: [SITE.social.instagram, SITE.social.facebook],
-    award: PRESS.map((item) => `${item.outlet} — ${item.award} (${item.year})`),
+    award: PRESS.map((item) => `${item.outlet}, ${item.award} (${item.year})`),
   };
 }
 
@@ -59,7 +59,7 @@ export function restaurantSchema(location: Location): Json {
       target: { "@type": "EntryPoint", urlTemplate: location.orderUrl },
       deliveryMethod: "http://purl.org/goodrelations/v1#DeliveryModePickUp",
     },
-    award: `${PRESS[0].outlet} — ${PRESS[0].award} (${PRESS[0].year})`,
+    award: `${PRESS[0].outlet}, ${PRESS[0].award} (${PRESS[0].year})`,
   };
 }
 

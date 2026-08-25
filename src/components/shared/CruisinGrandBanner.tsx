@@ -23,7 +23,7 @@ export default function CruisinGrandBanner() {
           <span className="font-display font-extrabold">
             It&rsquo;s Cruisin&rsquo; Grand night on Grand Ave.
           </span>{" "}
-          Come order at the counter in Escondido — online ordering is back at {resumesAt}.
+          Come order at the counter in Escondido. Online ordering is back at {resumesAt}.
         </p>
         <a
           href={`tel:${escondido.phoneHref}`}

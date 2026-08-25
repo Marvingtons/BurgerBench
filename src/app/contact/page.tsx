@@ -11,7 +11,7 @@ export default function ContactPage() {
     <PagePlaceholder
       eyebrow="Get in touch"
       title="Call, or just come in"
-      intro="Phone numbers, addresses and hours for both locations — plus where to send anything that needs a reply."
+      intro="Phone numbers, addresses and hours for both locations, plus where to send anything that needs a reply."
       phase="Phase 4"
     />
   );

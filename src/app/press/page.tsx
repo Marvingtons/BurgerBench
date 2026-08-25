@@ -4,7 +4,7 @@ import PagePlaceholder from "@/components/shared/PagePlaceholder";
 export const metadata: Metadata = {
   title: "Press & Awards",
   description:
-    "Food & Wine and Yelp named Burger Bench one of the Top 100 Family-Friendly Restaurants in America — the only one in San Diego.",
+    "Food & Wine and Yelp named Burger Bench one of the Top 100 Family-Friendly Restaurants in America. The only one in San Diego.",
 };
 
 export default function PressPage() {

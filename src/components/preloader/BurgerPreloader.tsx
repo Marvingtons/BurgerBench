@@ -1,12 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import BenchMark from "@/components/brand/BenchMark";
-import { DISPLAY_WEIGHT } from "@/components/brand/benchMarkGeometry";
+import BenchLogo from "@/components/brand/BenchLogo";
 import TornDivider from "@/components/shared/TornDivider";
-import { buildDraw, buildHandoff, PLAYBACK_RATE } from "./markTimeline";
-import { playTimeline, prefersReducedMotion, useGsapLayoutEffect } from "@/lib/gsap";
-import { revealPage } from "@/lib/pageReveal";
+import { buildStack, buildHandoff, PLAYBACK_RATE } from "./markTimeline";
+import {
+  playTimeline,
+  prefersReducedMotion,
+  refreshScrollTriggers,
+  useGsapLayoutEffect,
+} from "@/lib/gsap";
+import { preparePage, revealPage } from "@/lib/pageReveal";
 
 const SESSION_KEY = "bb:preloaded";
 
@@ -55,6 +59,10 @@ export default function BurgerPreloader() {
       revealPage();
       document.documentElement.dataset.preloaded = "1";
       document.documentElement.style.removeProperty("overflow");
+      // Every reveal-on-scroll trigger on the page was built against a document
+      // this component had locked. Re-measure now the lock is off, and only
+      // here — the lock is this component's doing, so the fix is too.
+      refreshScrollTriggers();
       setDone(true);
     };
 
@@ -68,7 +76,8 @@ export default function BurgerPreloader() {
 
     const mark = root?.querySelector("[data-bb-mark]");
 
-    // Reduced motion: no drawing, no flight, just a short CSS fade off the page.
+    // Reduced motion: no build, no flight, just the finished lockup and a short
+    // CSS fade off the page.
     if (prefersReducedMotion() || !root || !backdrop || !mark) {
       setFading(true);
       const timer = setTimeout(finish, 320);
@@ -78,7 +87,7 @@ export default function BurgerPreloader() {
     document.documentElement.style.overflow = "hidden";
 
     const cleanup = playTimeline(
-      [...buildDraw(root), ...buildHandoff(backdrop, mark, revealPage)],
+      [...buildStack(root, preparePage), ...buildHandoff(backdrop, mark, revealPage)],
       { scope: root, timeScale: PLAYBACK_RATE, onComplete: finish },
     );
 
@@ -114,10 +123,7 @@ export default function BurgerPreloader() {
       </div>
 
       <div className="absolute inset-0 flex items-center justify-center px-6">
-        {/* Poster weight, because a line drawing this size should read bold.
-            The hand-off tweens it down to the header's own weight so the mark
-            that lands is the mark that was already there. */}
-        <BenchMark data-bb-mark="" size={120} weight={DISPLAY_WEIGHT} className="text-char" />
+        <BenchLogo data-bb-mark="" className="h-auto w-[min(320px,60vw)] text-char" />
       </div>
     </div>
   );

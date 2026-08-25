@@ -1,38 +1,33 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { getImage } from "@/data/images";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { onPageReveal } from "@/lib/pageReveal";
 import { HERO_MEDIA } from "./heroMediaSource";
 
-const POSTER = "/video/hero-griddle-poster.jpg";
+/**
+ * The still behind the loop.
+ *
+ * A real closeup off the pass rather than a frame grab: it is what anyone on
+ * reduced motion or a refused autoplay actually sees, so it should be the best
+ * food photograph in the set, not the least bad frame of a video.
+ */
+const POSTER = getImage("chorizo-diablo")?.src ?? "/video/hero-griddle-poster.jpg";
 const SRC = "/video/hero-griddle.mp4";
 
-type HeroMediaProps = {
-  /**
-   * "card" is the composed frame in the char panel — phones, reduced motion,
-   * and anything without JS. "bleed" is the full-viewport layer the desktop
-   * scrub uncovers by opening its clip-path.
-   */
-  layout: "card" | "bleed";
-  className?: string;
-};
-
 /**
- * The hero's one picture, in whichever box the breakpoint asked for.
- *
- * Both layouts cover their box, so the bleed layer is already full-viewport
- * footage sitting behind a window the size of the card — expanding it is a
- * clip-path change and nothing else. No resampling, no reflow, and a <video>
- * behaves identically to the poster because only the box ever changes.
+ * The hero's one picture, covering whatever box it is given — which is always
+ * the burger window, at every width.
  *
  * Playback is gated on the preloader rather than autoplaying: the loop starts
  * as the overlay hands off, so the footage is already moving when the hero is
- * uncovered. `preload="metadata"` keeps the download off the critical path —
- * headers are fetched immediately, the body only once play() is called, and
- * +faststart means it streams rather than waiting for the whole file.
+ * uncovered, and nothing decodes behind the curtain. `preload="metadata"`
+ * keeps the download off the critical path — headers are fetched immediately,
+ * the body only once play() is called, and +faststart means it streams rather
+ * than waiting for the whole file.
  */
-export default function HeroMedia({ layout, className = "" }: HeroMediaProps) {
+export default function HeroMedia({ className = "" }: { className?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -59,8 +54,8 @@ export default function HeroMedia({ layout, className = "" }: HeroMediaProps) {
       sync();
     });
 
-    // Don't decode video that is scrolled past, clipped to nothing, or in a
-    // tab nobody is looking at.
+    // Don't decode video that has been scrolled past, or that sits in a tab
+    // nobody is looking at.
     const observer = new IntersectionObserver(
       ([entry]) => {
         onScreen = entry.isIntersecting;
@@ -78,14 +73,8 @@ export default function HeroMedia({ layout, className = "" }: HeroMediaProps) {
     };
   }, []);
 
-  const bleed = layout === "bleed";
-
   return (
-    <div
-      ref={rootRef}
-      {...(bleed ? { "data-hero-pan": "" } : {})}
-      className={`relative h-full w-full overflow-hidden bg-char ${className}`}
-    >
+    <div ref={rootRef} className={`relative h-full w-full overflow-hidden bg-char ${className}`}>
       {/* The frame must never paint empty. React hoists this into <head>. */}
       <link rel="preload" as="image" href={POSTER} />
 

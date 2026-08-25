@@ -32,7 +32,7 @@ export default function DietaryLegend() {
       </ul>
       <p className="mt-4 text-sm leading-relaxed text-griddle">
         Grass-fed, gluten-free, Beyond, Impossible, lettuce-wrap and halal are all available on
-        the burgers — just ask. Tell us about allergies when you order; the kitchen is small and
+        the burgers. Just ask. Tell us about allergies when you order; the kitchen is small and
         we&rsquo;d rather hear it twice.
       </p>
     </div>

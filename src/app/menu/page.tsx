@@ -37,7 +37,7 @@ export default function MenuPage() {
 
           {/* Every dietary ask the kitchen handles, in one line. */}
           <p className="u-mono mt-7 border-y border-griddle/45 py-3 text-griddle">
-            Grass-fed · Gluten-free · Beyond &amp; Impossible · Lettuce-wrap · Halal — just ask.
+            Grass-fed · Gluten-free · Beyond &amp; Impossible · Lettuce-wrap · Halal. Just ask.
           </p>
         </div>
 

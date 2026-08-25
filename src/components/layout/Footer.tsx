@@ -16,7 +16,7 @@ export default function Footer() {
               <Link
                 href="/"
                 className="inline-block text-cream-ink"
-                aria-label="Burger Bench — home"
+                aria-label="Burger Bench home"
               >
                 <Logo />
               </Link>

@@ -5,9 +5,8 @@
  *            bytes on a given build.
  * "video"  — the sizzle loop. Muted, looping, gated on the preloader hand-off.
  *
- * Both render into the same box and both cover it, so the clip-path expansion
- * and every measurement around it behave identically. Flipping this constant
- * is the whole switch.
+ * Both render into the same box and both cover it. Flipping this constant is
+ * the whole switch.
  */
 export type HeroMediaSource = "poster" | "video";
 

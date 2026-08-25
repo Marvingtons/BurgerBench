@@ -39,8 +39,8 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Burger Bench — Serious burgers. Family table.",
-    template: "%s — Burger Bench",
+    default: "Burger Bench: Serious burgers. Family table.",
+    template: "%s · Burger Bench",
   },
   description:
     "Family-owned burger restaurants in Historic Escondido and Vista Village. Fresh-ground beef, 20 rotating craft taps, and a Food & Wine Top 100 Family-Friendly Restaurant in America.",

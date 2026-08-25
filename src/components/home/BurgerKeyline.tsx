@@ -1,4 +1,4 @@
-import { BURGER_WINDOW_PATH } from "@/components/brand/BenchMark";
+import { BURGER_WINDOW_PATH } from "@/components/brand/BenchLogo";
 
 /**
  * The brass keyline, now the silhouette's own outline rather than a rectangle

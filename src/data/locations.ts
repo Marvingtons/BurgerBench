@@ -27,7 +27,7 @@ export const LOCATIONS: Record<LocationId, Location> = {
   escondido: {
     id: "escondido",
     name: "Escondido",
-    fullName: "Burger Bench — Historic Escondido",
+    fullName: "Burger Bench, Historic Escondido",
     neighborhood: "Historic Downtown Escondido",
     street: "237 E Grand Ave",
     city: "Escondido",
@@ -53,7 +53,7 @@ export const LOCATIONS: Record<LocationId, Location> = {
   vista: {
     id: "vista",
     name: "Vista",
-    fullName: "Burger Bench — Vista Village",
+    fullName: "Burger Bench, Vista Village",
     neighborhood: "Vista Village",
     street: "230 Main St",
     city: "Vista",

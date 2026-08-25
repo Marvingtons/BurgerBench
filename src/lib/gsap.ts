@@ -45,7 +45,8 @@ export function prefersReducedMotion(): boolean {
 
 /** A single declarative tween. `from`/`to` are plain style objects. */
 export type Step = {
-  target: gsap.DOMTarget;
+  /** Elements, a selector, or a plain object to drive a value through. */
+  target: gsap.DOMTarget | object;
   from?: gsap.TweenVars;
   to?: gsap.TweenVars;
   /** Timeline position — number (seconds) or relative string like "-=0.2". */
@@ -175,24 +176,39 @@ export function revealRulesOnScroll(
 }
 
 /**
- * Holds `content` visually still while `target` scales.
+ * Two soft pulses as `selector` scrolls in, then still forever.
  *
- * A clipped box can only grow its window by scaling, which takes everything
- * inside it along. The child answers with the exact reciprocal about the same
- * point, every frame, so the picture stays put and only the hole in front of
- * it opens. Reciprocal, not a tween from 1 to 1/S — those two agree at the
- * ends and drift by a third in the middle.
- *
- * Returns an onUpdate to hand to the tween that does the scaling.
+ * For the one badge on a list that has to be noticed without becoming a
+ * flashing thing you learn to ignore.
  */
-export function counterScale(target: Element, content: Element): () => void {
+export function pulseOnScroll(
+  scope: Element | null,
+  selector: string,
+  opts: { start?: string } = {},
+): () => void {
   const g = core();
-  if (!g) return noop;
-  const set = g.quickSetter(content, "scale");
-  return () => {
-    const scale = Number(g.getProperty(target, "scaleX")) || 1;
-    set(1 / scale);
-  };
+  if (!g || !scope || prefersReducedMotion()) return noop;
+
+  const ctx = g.context(() => {
+    const targets = g.utils.toArray<HTMLElement>(selector);
+    if (!targets.length) return;
+
+    g.fromTo(
+      targets,
+      { opacity: 0.35 },
+      {
+        opacity: 1,
+        duration: 0.5,
+        ease: "sine.inOut",
+        // Three turns of a yoyo is two dips and a settle on full.
+        repeat: 3,
+        yoyo: true,
+        scrollTrigger: { trigger: scope, start: opts.start ?? "top 82%", once: true },
+      },
+    );
+  }, scope);
+
+  return () => ctx.revert();
 }
 
 /**
@@ -228,76 +244,12 @@ export function restagger(
   return () => ctx.revert();
 }
 
-type ScrubOptions = {
-  start?: string;
-  end?: string;
-  trigger?: Element | null;
-  /** Pins this element for the length of the scrub, with spacing, so no CLS. */
-  pin?: Element | null;
-  /** Smoothing lag in seconds. 0 locks the timeline to the scrollbar exactly. */
-  scrub?: number | boolean;
-  /**
-   * Media query the scrub is gated on. Below it nothing is created at all, and
-   * crossing the boundary tears down and rebuilds — so a phone never pays for
-   * a desktop-only pin.
-   */
-  when?: string;
-  /**
-   * Re-evaluates function-based tween values on every refresh. Needed whenever
-   * a step measures the layout, since resize changes the answer.
-   */
-  invalidateOnRefresh?: boolean;
-  /** Called as the scrub enters and leaves its range — for will-change. */
-  onActive?: (active: boolean) => void;
-};
-
 /**
- * Scrubs a set of steps against scroll position over a distance.
+ * Recalculates ScrollTrigger positions.
  *
- * Steps default to linear, because the scrollbar is already the clock — an
- * ease on the trigger fights the finger. A step that wants shaping says so in
- * its own `ease`, and that survives.
+ * The preloader locks scrolling while it runs, so every trigger built during
+ * it measured a document that could not scroll. Call once the lock is off.
  */
-export function scrubOnScroll(
-  scope: Element | null,
-  steps: Step[],
-  opts: ScrubOptions = {},
-): () => void {
-  const g = core();
-  if (!g || !scope || prefersReducedMotion()) return noop;
-
-  const build = () => {
-    const tl = g.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: opts.trigger ?? scope,
-        start: opts.start ?? "top top",
-        end: opts.end ?? "+=120%",
-        scrub: opts.scrub ?? 0.6,
-        pin: opts.pin ?? false,
-        pinSpacing: opts.pin ? true : undefined,
-        anticipatePin: opts.pin ? 1 : undefined,
-        invalidateOnRefresh: opts.invalidateOnRefresh ?? false,
-        onToggle: opts.onActive ? (self) => opts.onActive?.(self.isActive) : undefined,
-      },
-    });
-    steps.forEach((step) => {
-      const shaped = step.ease !== undefined || step.to?.ease !== undefined;
-      addStep(tl, shaped ? step : { ...step, ease: "none" });
-    });
-  };
-
-  if (opts.when) {
-    const mm = g.matchMedia();
-    mm.add(opts.when, build, scope);
-    return () => mm.revert();
-  }
-
-  const ctx = g.context(build, scope);
-  return () => ctx.revert();
-}
-
-/** Recalculates ScrollTrigger positions — call after fonts/images settle. */
 export function refreshScrollTriggers(): void {
   if (!core()) return;
   ScrollTrigger.refresh();

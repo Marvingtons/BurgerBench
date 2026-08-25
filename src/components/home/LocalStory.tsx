@@ -13,7 +13,7 @@ const POINTS = [
   },
   {
     title: "Ocean Friendly Restaurant",
-    body: "Certified by the Surfrider Foundation — no styrofoam, no plastic bags, reusable tableware for dine-in and straws only if you ask.",
+    body: "Certified by the Surfrider Foundation: no styrofoam, no plastic bags, reusable tableware for dine-in and straws only if you ask.",
   },
   {
     title: "We give back to our two blocks",

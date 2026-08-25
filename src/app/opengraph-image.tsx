@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
-import { benchMarkDataUri, DISPLAY_WEIGHT } from "@/components/brand/benchMarkGeometry";
+import { benchLogoDataUri } from "@/components/brand/BenchLogo";
 import { SITE } from "@/data/locations";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Burger Bench — serious burgers, family table. Escondido & Vista.";
+export const alt = "Burger Bench. Serious burgers, family table. Escondido and Vista.";
 
 const CHAR = "#211a14";
 const CREAM = "#f3ebdc";
@@ -43,29 +43,17 @@ export default function OpengraphImage() {
           }}
         />
 
-        <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
+        {/* The client's own lockup, wordmarks and all — at this size its
+            lettering is legible, so there is no reason to set the name in a
+            typeface that isn't theirs. */}
+        <div style={{ display: "flex" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={benchMarkDataUri({ stroke: CREAM, size: 168, weight: DISPLAY_WEIGHT })}
-            width={168}
-            height={168}
+            src={benchLogoDataUri({ fill: CREAM, width: 342, height: 280 })}
+            width={342}
+            height={280}
             alt=""
           />
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              color: CREAM,
-              fontSize: 92,
-              fontWeight: 800,
-              lineHeight: 1,
-              letterSpacing: "0.02em",
-              textTransform: "uppercase",
-            }}
-          >
-            <span>Burger</span>
-            <span>Bench</span>
-          </div>
         </div>
 
         <div style={{ display: "flex", height: 2, backgroundColor: BRASS, margin: "48px 0 36px" }} />

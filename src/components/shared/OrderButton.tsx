@@ -98,7 +98,7 @@ export default function OrderButton({
                     </span>
                     <span className="mt-0.5 block text-sm text-griddle">
                       {paused
-                        ? `Cruisin' Grand — call ahead, online is back at ${resumesAt}`
+                        ? `Cruisin' Grand: call ahead, online is back at ${resumesAt}`
                         : loc.street}
                     </span>
                   </a>

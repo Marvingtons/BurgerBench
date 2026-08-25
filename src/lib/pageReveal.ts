@@ -16,10 +16,43 @@ type Listener = () => void;
 let revealed = false;
 const waiting = new Set<Listener>();
 
+let prepared = false;
+const preparing = new Set<Listener>();
+
+/**
+ * Fires one beat before the reveal, while the overlay is still up.
+ *
+ * Anything that has to measure the page measures here. Doing it as the curtain
+ * lifts means the first thing anyone sees is the hero mid-measurement; doing it
+ * behind the curtain means the layout has already settled by the time it is
+ * uncovered. Idempotent.
+ */
+export function preparePage(): void {
+  if (prepared) return;
+  prepared = true;
+  for (const listener of preparing) listener();
+  preparing.clear();
+}
+
+/** Runs `listener` at the prepare beat, or immediately if it has passed. */
+export function onPreparePage(listener: Listener): () => void {
+  if (prepared) {
+    listener();
+    return () => {};
+  }
+  preparing.add(listener);
+  return () => {
+    preparing.delete(listener);
+  };
+}
+
 /** Opens the latch. Idempotent — every later call is a no-op. */
 export function revealPage(): void {
   if (revealed) return;
   revealed = true;
+  // Every path that reaches the reveal without going through the preloader's
+  // hold still needs the measure to have happened.
+  preparePage();
   for (const listener of waiting) listener();
   waiting.clear();
 }

@@ -34,7 +34,7 @@ export const GIVING: Giving[] = [
   {
     id: "schools",
     title: "School and youth sports",
-    body: "Fundraiser nights for North County schools and teams — a share of the register goes straight back to the group that filled the dining room.",
+    body: "Fundraiser nights for North County schools and teams. A share of the register goes straight back to the group that filled the dining room.",
   },
   {
     id: "surfrider",
@@ -44,6 +44,6 @@ export const GIVING: Giving[] = [
   {
     id: "neighbors",
     title: "Grand Ave and Main St",
-    body: "Cruisin' Grand, Vista Village events, the block-party stuff — we show up because these are our two blocks.",
+    body: "Cruisin' Grand, Vista Village events, the block-party stuff. We show up because these are our two blocks.",
   },
 ];

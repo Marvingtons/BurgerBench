@@ -20,7 +20,7 @@ export default function OrderCTA() {
           <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="display-condensed text-title uppercase text-cream-ink">
-                Order ahead — skip the line.
+                Order ahead. Skip the line.
               </h2>
               <p className="mt-3 max-w-md text-lg text-cream-ink/75">
                 Pick it up hot at the counter. Kitchen&rsquo;s on{" "}
@@ -53,11 +53,11 @@ export default function OrderCTA() {
                     href={`tel:${location.phoneHref}`}
                     className="btn btn-primary btn-sweep-cream mt-5 w-full px-6 py-3.5"
                   >
-                    Call ahead — {location.phone}
+                    Call ahead: {location.phone}
                   </a>
                   <p className="mt-3 text-xs leading-relaxed text-cream-ink/75">
                     It&rsquo;s Cruisin&rsquo; Grand night on Grand Ave, so online ordering is
-                    paused. Come order at the counter — we&rsquo;re back online at {resumesAt}.
+                    paused. Come order at the counter. We&rsquo;re back online at {resumesAt}.
                   </p>
                 </>
               ) : (

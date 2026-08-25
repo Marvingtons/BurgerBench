@@ -71,14 +71,6 @@
  * footage behind it are positioned from these, and so is the transform origin
  * that makes the two scales cancel — one source, four numbers.
  */
-@media (min-width: 1024px) {
-  :root {
-    --hero-window-w: calc(45vw - 5rem);
-    --hero-window-h: calc(var(--hero-window-w) / 1.12);
-    --hero-window-x: calc(55vw + 2.5rem);
-    --hero-window-y: calc((100svh - var(--hero-window-h)) / 2);
-  }
-}
 
 /* ---------------------------------------------------------------------------
    Base
@@ -340,67 +332,40 @@
   }
 
   /*
-     The hero's two pictures. Only ever one of them is visible.
+     The window's entire sizing model. One layout at every width — there is no
+     desktop variant, no expansion, and nothing measured in JS.
 
-     "card" is the burger-shaped window sitting in the char panel: phones,
-     reduced motion, and no-JS. "bleed" is the same shape cut out of
-     viewport-sized footage, which the desktop scrub grows until its edges have
-     left the screen.
-
-     Everything the bleed layer needs is a variable, written in the layout's
-     own terms, so the window is composed on the very first paint — before
-     hydration, and forever if JS never arrives. The panel starts at 55% of
-     the split and pads 2.5rem in on both sides; the shape carries its own
-     proportion; the window centres in the viewport.
+     HEIGHT-DRIVEN: the width comes only from the ratio, so there is no clamp
+     that can fight it. `--hero-window-avail` is how much room the panel has
+     to give, written in the layout's own terms, and it is capped as a *height*
+     (width x 1.25) so the ratio is never the thing that yields. Single column
+     the panel is the viewport less its padding; from lg it is the 45% track
+     less its own. If the window ever needs to be smaller, height is the dial.
   */
-  .hero-media-bleed {
-    display: none;
+  .hero-window {
+    --hero-window-avail: 84vw;
+    position: relative;
+    height: min(72svh, 780px, calc(var(--hero-window-avail) * 1.25));
+    aspect-ratio: 4 / 5;
+    clip-path: url(#bb-burger-window);
   }
 
   @media (min-width: 1024px) {
-    .hero-media-card {
-      display: none;
-    }
-
-    .hero-media-bleed {
-      display: block;
-    }
-
     .hero-window {
-      position: absolute;
-      left: var(--hero-window-x);
-      top: var(--hero-window-y);
-      width: var(--hero-window-w);
-      height: var(--hero-window-h);
-    }
-
-    /*
-       Pinned to the viewport rather than to the window, so the footage reads
-       as something the window is a hole in. The transform origin is the
-       window's centre expressed in this box's coordinates, which is what lets
-       the reciprocal scale cancel the window's exactly.
-    */
-    .hero-window-media {
-      position: absolute;
-      left: calc(-1 * var(--hero-window-x));
-      top: calc(-1 * var(--hero-window-y));
-      width: 100vw;
-      height: 100svh;
-      transform-origin: calc(var(--hero-window-x) + var(--hero-window-w) / 2)
-        calc(var(--hero-window-y) + var(--hero-window-h) / 2);
+      --hero-window-avail: calc(45vw - 6rem);
     }
   }
 
-  /* No pin, no expansion — the shaped window is the hero, and the page just
-     flows. Wins over the breakpoint rules above by coming after them. */
-  @media (prefers-reduced-motion: reduce) {
-    .hero-media-card {
-      display: block;
-    }
+  /* Fills the window exactly, and only ever the window. */
+  .hero-window__media {
+    position: absolute;
+    inset: 0;
+  }
 
-    .hero-media-bleed {
-      display: none;
-    }
+  /* Shrink-wraps the window, so the keyline can ring the shape and the spec
+     label can hang off its bottom edge wherever the height puts it. */
+  .hero-window-cell {
+    position: relative;
   }
 
   /* Scroll cue: a short rule that runs down a 40px track, once every cycle,
@@ -459,13 +424,18 @@ html[data-preloaded="1"] #bb-preloader {
    Preloader start state
 
    The overlay is server-rendered, so it paints before React hydrates and GSAP
-   can dash the strokes. Without this the finished mark shows for a beat and
-   then snaps back to nothing to draw itself. Every stroke listed here is one
-   the timeline draws on, so nothing stays hidden.
+   can set the timeline's from-values. Without this the finished logo shows for
+   a beat and then snaps apart to build itself. Every piece listed here is one
+   the timeline fades in, so nothing stays hidden.
 --------------------------------------------------------------------------- */
 
-#bb-preloader [data-mark="slats"] > *,
-#bb-preloader [data-mark="burger"] > * {
+#bb-preloader #frame > *,
+#bb-preloader #bottom-bun,
+#bb-preloader #patty-bars > *,
+#bb-preloader #drip,
+#bb-preloader #top-bun,
+#bb-preloader #word-top,
+#bb-preloader #word-bottom {
   opacity: 0;
 }
 
@@ -479,11 +449,16 @@ html:not([data-preloaded="1"]) [data-bb-logo] {
   opacity: 0;
 }
 
-/* No timeline runs for these users — show the assembled mark, and never hide
+/* No timeline runs for these users — show the assembled lockup, and never hide
    the header's. */
 @media (prefers-reduced-motion: reduce) {
-  #bb-preloader [data-mark="slats"] > *,
-  #bb-preloader [data-mark="burger"] > * {
+  #bb-preloader #frame > *,
+  #bb-preloader #bottom-bun,
+  #bb-preloader #patty-bars > *,
+  #bb-preloader #drip,
+  #bb-preloader #top-bun,
+  #bb-preloader #word-top,
+  #bb-preloader #word-bottom {
     opacity: 1;
   }
 

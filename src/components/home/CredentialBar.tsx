@@ -8,7 +8,7 @@ export default function CredentialBar({ className = "" }: { className?: string }
   return (
     <div className={`border-y border-griddle/45 py-3.5 ${className}`}>
       <p className="u-mono text-griddle">
-        {HERO_AWARD.outlet} — {HERO_AWARD.award} · {HERO_AWARD.year} · The only one in San
+        {HERO_AWARD.outlet} · {HERO_AWARD.award} · {HERO_AWARD.year} · The only one in San
         Diego
       </p>
     </div>
